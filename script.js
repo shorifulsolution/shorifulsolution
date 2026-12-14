@@ -2,16 +2,28 @@
 const navToggle = document.getElementById('navToggle');
 const primaryNav = document.querySelector('.primary-nav');
 
+function setNav(open) {
+  primaryNav.classList.toggle('open', open);
+  navToggle.setAttribute('aria-expanded', String(open));
+}
+
 navToggle.addEventListener('click', () => {
-  const isOpen = primaryNav.classList.toggle('open');
-  navToggle.setAttribute('aria-expanded', String(isOpen));
+  setNav(!primaryNav.classList.contains('open'));
 });
 
 primaryNav.querySelectorAll('a').forEach(link => {
-  link.addEventListener('click', () => {
-    primaryNav.classList.remove('open');
-    navToggle.setAttribute('aria-expanded', 'false');
-  });
+  link.addEventListener('click', () => setNav(false));
+});
+
+// Close menu on Escape, on outside click, and when resizing to desktop
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') setNav(false);
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('.site-header')) setNav(false);
+});
+window.matchMedia('(min-width: 821px)').addEventListener('change', e => {
+  if (e.matches) setNav(false);
 });
 
 // Active section highlight in nav
@@ -22,9 +34,6 @@ const observer = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
       const id = entry.target.getAttribute('id');
-      navLinks.forEach(link => {
-        link.style.color = link.getAttribute('href') === `#${id}` ? '' : '';
-      });
       navLinks.forEach(link => link.classList.remove('active'));
       const active = document.querySelector(`.primary-nav a[href="#${id}"]`);
       if (active) active.classList.add('active');
